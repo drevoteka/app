@@ -107,7 +107,7 @@ return '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="v
 async function exportView(){const ps=[...people.values()].filter(p=>p.x!=null);if(!ps.length){toast('Древо пустое',2000);return;}
 try{const M=40,minx=Math.min(...ps.map(p=>p.x))-M,miny=Math.min(...ps.map(p=>p.y))-M,w=Math.max(...ps.map(p=>p.x))+CW+M-minx,h=Math.max(...ps.map(p=>p.y))+CH+M-miny;
 const live=window.__isLiving||(p=>!isDead(p));
-const D={name:treeName||'Генеалогическое древо',w:w,h:h,minx:minx,miny:miny,curved:curved,sprels:rels.filter(r=>r.kind==='spouse').map(r=>({a:r.a,b:r.b,status:r.status||'married'})),
+const D={name:treeName||'Древотека',w:w,h:h,minx:minx,miny:miny,curved:curved,sprels:rels.filter(r=>r.kind==='spouse').map(r=>({a:r.a,b:r.b,status:r.status||'married'})),
 people:[...people.values()].map(p=>({id:p.id,gender:p.gender,dt:cardDates(p),agt:(ag=>ag?((p.death?'прожито ':'')+(ag.approx?'≈':'')+ag.n+' '+yearsWord(ag.n)):'')(ageOf(p)),cc:(window.cardColor?cardColor(p):''),last:p.last,first:p.first,middle:p.middle,maiden:p.maiden,birth:p.birth,death:p.death,birthUnk:p.birthUnk,deathUnk:p.deathUnk,place:plShow(p.place),deathPlace:plShow(p.deathPlace),burial:plShow(p.burial),photo:p.photo,x:p.x,y:p.y,tags:p.tags||[],par:parentsOf(p.id),sp:spousesOf(p.id),ch:rels.filter(r=>r.kind==='parent'&&r.a===p.id).map(r=>r.b)})),M:{},pl:{}};
 for(const p of people.values())D.M[p.id]=__dosModel(p,[]);
 const geo=window.__geoGet?window.__geoGet():{};

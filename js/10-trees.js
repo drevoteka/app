@@ -11,7 +11,7 @@ box.appendChild(d);});}
 $('#bTrees').onclick=()=>{renderTrees();$('#trdlg').showModal();};
 $('#trNew').onclick=async()=>{const v=await askInput('Название нового древа (например, «Семья жены»):','',{ok:'Создать'});if(!v||!v.trim())return;const l=trList();const t={db:'familytree_'+Date.now(),name:v.trim()};l.push(t);localStorage.setItem('trees',JSON.stringify(l));localStorage.setItem('curDb',t.db);await askInfo('Откроется новое пустое древо.\nДля записи копий выберите для него отдельную папку (кнопка «Записать» с Shift).');location.reload();};
 var treeName=(()=>{const l=trList(),c=l.find(t=>t.db===curDb());return l.length>1&&c?c.name:'';})();
-if(treeName)document.title='Генеалогическое древо — '+treeName;
+if(treeName)document.title='Древотека — '+treeName;
 
 /* ===== Семейная книга (PDF) ===== */
 const BK={W:1240,H:1754,M:110};
@@ -64,7 +64,7 @@ for(const it of gd)await para('Документ: '+(it.cap?it.cap+' — ':'')+it
 await endPage();cur=null;}
 const front=[];
 {const c0=document.createElement('canvas');c0.width=W;c0.height=H;const g0=c0.getContext('2d');g0.fillStyle='#fff';g0.fillRect(0,0,W,H);g0.fillStyle='#2f3e46';g0.fillRect(0,0,W,380);g0.fillStyle='#fff';g0.textAlign='center';g0.textBaseline='top';g0.font='bold 96px Segoe UI,Arial';g0.fillText('Семейная книга',W/2,150);
-g0.fillStyle='#111';g0.font='44px Segoe UI,Arial';if(treeName)g0.fillText(treeName,W/2,520);g0.font='34px Segoe UI,Arial';g0.fillStyle='#444';g0.fillText('Людей в книге: '+n,W/2,640);g0.fillText('Составлено '+new Date().toLocaleDateString('ru-RU'),W/2,700);g0.fillText('Программа «Генеалогическое древо» '+APP_VERSION,W/2,760);front.push({jpg:await jpgBytes(c0),w:W,h:H});}
+g0.fillStyle='#111';g0.font='44px Segoe UI,Arial';if(treeName)g0.fillText(treeName,W/2,520);g0.font='34px Segoe UI,Arial';g0.fillStyle='#444';g0.fillText('Людей в книге: '+n,W/2,640);g0.fillText('Составлено '+new Date().toLocaleDateString('ru-RU'),W/2,700);g0.fillText('Программа «Древотека» '+APP_VERSION,W/2,760);front.push({jpg:await jpgBytes(c0),w:W,h:H});}
 for(let cp=0;cp<cPages;cp++){const c1=document.createElement('canvas');c1.width=W;c1.height=H;const g1=c1.getContext('2d');g1.fillStyle='#fff';g1.fillRect(0,0,W,H);g1.textBaseline='top';g1.fillStyle='#2f3e46';g1.font='bold 44px Segoe UI,Arial';g1.fillText('Оглавление'+(cPages>1?' ('+(cp+1)+')':''),M,M);
 const sl=list.slice(cp*rowsPerPage,(cp+1)*rowsPerPage),colW=(W-2*M-40)/2;sl.forEach((p,i)=>{const col=i<45?0:1,row=i%45,x=M+col*(colW+40),yy=M+90+row*30;g1.font='20px Segoe UI,Arial';g1.fillStyle='#111';g1.textAlign='left';g1.fillText(fitTxt(g1,fullName(p),colW-60),x,yy);g1.textAlign='right';g1.fillText(String(start.get(p.id)),x+colW,yy);});
 g1.textAlign='center';g1.fillStyle='#777';g1.font='22px Segoe UI,Arial';g1.fillText(String(2+cp),W/2,H-70);front.push({jpg:await jpgBytes(c1),w:W,h:H});}

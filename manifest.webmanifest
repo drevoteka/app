@@ -1,6 +1,6 @@
 {
- "name": "Генеалогическое древо",
- "short_name": "Древо",
+ "name": "Древотека",
+ "short_name": "Древотека",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

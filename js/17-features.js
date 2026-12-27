@@ -261,7 +261,7 @@ const LK='lockHash',LSL='lockSalt',b64=u=>btoa(String.fromCharCode(...u)),ub64=s
 async function pwHash(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return b64(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,256)));}
 const isLocked=()=>!!document.getElementById('lock27');
 function showLock(){if(isLocked())return;document.documentElement.classList.add('locked');const el=document.createElement('div');el.id='lock27';
-el.innerHTML='<form><h2>Генеалогическое древо</h2><p>Введите пароль</p><input id="lkIn" type="password" autocomplete="current-password"><button type="submit">Войти</button><div id="lkErr"></div><small>Пароль защищает только от случайного просмотра на этом устройстве. Данные в браузере не шифруются; для защиты файла используйте «Зашифрованную копию».</small></form>';
+el.innerHTML='<form><h2>Древотека</h2><p>Введите пароль</p><input id="lkIn" type="password" autocomplete="current-password"><button type="submit">Войти</button><div id="lkErr"></div><small>Пароль защищает только от случайного просмотра на этом устройстве. Данные в браузере не шифруются; для защиты файла используйте «Зашифрованную копию».</small></form>';
 document.body.appendChild(el);el.querySelector('form').onsubmit=async e=>{e.preventDefault();const ok=(await pwHash(el.querySelector('#lkIn').value,ub64(localStorage.getItem(LSL))))===localStorage.getItem(LK);
 if(ok){el.remove();document.documentElement.classList.remove('locked');}else{el.querySelector('#lkErr').textContent='Неверный пароль';el.querySelector('#lkIn').value='';}};setTimeout(()=>el.querySelector('#lkIn').focus(),50);}
 window.addEventListener('keydown',e=>{if(isLocked()&&(e.target.id!=='lkIn'||e.key==='F1')){e.stopImmediatePropagation();e.preventDefault();}},true);
@@ -960,7 +960,7 @@ const seen=()=>{try{return +localStorage.getItem('errSeen')||0;}catch(e){return 
 const it=mkItem('bErrLog','⚠︎','Журнал ошибок','Технические ошибки программы и отчёт для разработчика');after('bHelp',it,openErrLog);
 function updLbl(){const n=L.filter(e=>e.t>seen()).length;it.lastChild.textContent='Журнал ошибок'+(n?' ('+n+')':'');}
 let lastToast=0;window.addEventListener('errlog',()=>{updLbl();if(Date.now()-lastToast>60000){lastToast=Date.now();toast('Произошла ошибка. Подробности: Настройки → О программе → Журнал ошибок',5000);}});updLbl();
-function report(){const nb=__brokenRels().length;let s='Генеалогическое древо '+APP_VERSION+' ('+APP_DATE+')\nБраузер: '+navigator.userAgent+'\nЛюдей: '+people.size+', связей: '+rels.length+', пустых связей: '+nb+'\nЗаписей в журнале: '+L.length+'\n\n';
+function report(){const nb=__brokenRels().length;let s='Древотека '+APP_VERSION+' ('+APP_DATE+')\nБраузер: '+navigator.userAgent+'\nЛюдей: '+people.size+', связей: '+rels.length+', пустых связей: '+nb+'\nЗаписей в журнале: '+L.length+'\n\n';
 L.slice().reverse().forEach((e,i)=>{s+=(i+1)+'. '+fmt(e.t)+(e.n>1?' (×'+e.n+')':'')+' ['+e.k+'] '+e.m+'\n   '+(e.s||'')+'\n   '+(e.st||'')+'\n   Перед этим нажимали: '+(e.bc||'—')+'\n';});if(!L.length)s+='Ошибок не зафиксировано.\n';return s;}
 function openErrLog(){try{localStorage.setItem('errSeen',String(Date.now()));}catch(e){}updLbl();
 const d=mkDlg('eldlg','Журнал ошибок',720),B=d.querySelector('.v27b');
