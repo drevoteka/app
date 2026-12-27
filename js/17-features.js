@@ -475,11 +475,12 @@ const snapAll=()=>{lastS.clear();for(const p of people.values())lastS.set(p.id,t
 const saveTomb=()=>{if(TOMB.length>3000)TOMB=TOMB.slice(-3000);metaSet('tomb',TOMB);};
 const relKey=(ua,ub,kind)=>'r:'+(kind==='spouse'&&ua>ub?ub+'|'+ua:ua+'|'+ub)+'|'+kind;
 const rkeyOf=r=>{const a=people.get(r.a),b=people.get(r.b);return a&&b&&a.uid&&b.uid?relKey(a.uid,b.uid,r.kind):null;};
+const liveKeys=()=>{const s=new Set();for(const p of people.values())if(p.uid)s.add('p:'+p.uid);for(const r of rels){const k=rkeyOf(r);if(k)s.add(k);}return s;};
 const diffKeys=(a,b)=>TRK.filter(k=>JSON.stringify(a[k]||'')!==JSON.stringify(b[k]||'')&&!((a[k]===undefined||a[k]===false||a[k]==='')&&(b[k]===undefined||b[k]===false||b[k]==='')));
 {const _la=loadAll;loadAll=async function(){await _la.apply(this,arguments);
 const ch=[];for(const p of people.values())if(!p.uid){p.uid='L'+p.id;ch.push(p);}
 if(ch.length&&!RO)try{await new Promise((res,rej)=>{const t=db.transaction('persons','readwrite');ch.forEach(p=>t.objectStore('persons').put(p));t.oncomplete=res;t.onerror=()=>rej(t.error);});}catch(e){}
-TOMB=(await metaGet('tomb'))||[];SYNC=(await metaGet('syncBase'))||{};snapAll();};}
+TOMB=(await metaGet('tomb'))||[];{const lk=liveKeys(),n=TOMB.length;TOMB=TOMB.filter(x=>!lk.has(x.k));if(TOMB.length!==n&&!RO)saveTomb();}SYNC=(await metaGet('syncBase'))||{};snapAll();};}
 {const _sp=savePerson;savePerson=async function(p){if(!p.uid)p.uid=newUid();
 if(!RO){const cur=trkStr(p),prev=p.id?lastS.get(p.id):undefined;
 if(prev!==undefined&&prev!==cur){const hh=(p.hist=(p.hist||[]).slice());hh.push({t:Date.now(),d:JSON.parse(prev)});while(hh.length>15)hh.shift();p.upd=Date.now();}
@@ -488,11 +489,11 @@ const r=await _sp.call(this,p);if(r&&r.id!=null)lastS.set(r.id,trkStr(r));return
 {const _dp=deletePerson;deletePerson=async function(id){const p=people.get(id);if(p&&p.uid&&!RO){TOMB=TOMB.filter(x=>x.k!=='p:'+p.uid);TOMB.push({k:'p:'+p.uid,t:Date.now()});saveTomb();}return _dp.apply(this,arguments);};
 const _dr=delRel;delRel=async function(r){const k=rkeyOf(r);if(k&&!RO){TOMB=TOMB.filter(x=>x.k!==k);TOMB.push({k,t:Date.now()});saveTomb();}return _dr.apply(this,arguments);};
 const _ar=addRel;addRel=async function(a,b,kind){const A=people.get(a),B=people.get(b);if(A&&B&&A.uid&&B.uid&&!RO){const k=relKey(A.uid,B.uid,kind);if(TOMB.some(t=>t.k===k)){TOMB=TOMB.filter(t=>t.k!==k);saveTomb();}}return _ar.apply(this,arguments);};
-const _bd=buildData;buildData=function(){const d=_bd.apply(this,arguments);d.tomb=TOMB;return d;};
-const _ua=UNDO.apply;UNDO.apply=async function(){const r=await _ua.apply(this,arguments);snapAll();return r;};
+const _bd=buildData;buildData=function(){const d=_bd.apply(this,arguments);const lk=liveKeys();d.tomb=TOMB.filter(x=>!lk.has(x.k));return d;};
+const _ua=UNDO.apply;UNDO.apply=async function(){const b=liveKeys();const r=await _ua.apply(this,arguments);const a=liveKeys();if(!RO){const now=Date.now();let ch=false;for(const k of b)if(!a.has(k)){TOMB=TOMB.filter(x=>x.k!==k);TOMB.push({k,t:now});ch=true;}if(TOMB.some(x=>a.has(x.k))){TOMB=TOMB.filter(x=>!a.has(x.k));ch=true;}if(ch)saveTomb();}snapAll();return r;};
 const _ij=importJsonText;importJsonText=async function(text,label){let d=null;try{d=JSON.parse(text);}catch(e){}
 const before=people.size,r=await _ij.apply(this,arguments);
-if(d&&Array.isArray(d.people)&&people.size===d.people.length&&d.people.length){TOMB=Array.isArray(d.tomb)?d.tomb:[];saveTomb();SYNC={};for(const p of people.values())SYNC[p.uid]=p.upd||0;metaSet('syncBase',SYNC);}return r;};}
+if(d&&Array.isArray(d.people)&&people.size===d.people.length&&d.people.length){TOMB=Array.isArray(d.tomb)?d.tomb:[];{const lk=liveKeys();TOMB=TOMB.filter(x=>!lk.has(x.k));}saveTomb();SYNC={};for(const p of people.values())SYNC[p.uid]=p.upd||0;metaSet('syncBase',SYNC);}return r;};}
 const _oe=openEditor;openEditor=function(data,pid){window.__edData=data;window.__edPid=pid;const pr=_oe.apply(this,arguments);const b=$('#xHist');if(b)b.style.display=(pid&&data.hist&&data.hist.length)?'':'none';return pr;};
 const fmtDT=t=>{const d=new Date(t),P=n=>String(n).padStart(2,'0');return P(d.getDate())+'.'+P(d.getMonth()+1)+'.'+d.getFullYear()+' '+P(d.getHours())+':'+P(d.getMinutes());};
 function showHist(){const data=window.__edData;if(!data||!data.hist||!data.hist.length)return;const f=$('#f'),d=mkDlg('histdlg','История изменений: '+fullName(data),640),B=d.querySelector('.v27b');
@@ -504,7 +505,7 @@ $('#xBU').checked=!!x.birthUnk&&!x.birth;$('#xDU').checked=!!x.deathUnk&&!x.deat
 row.append(s,bt);B.appendChild(row);next=v.d;}}
 window.showHist=showHist;$('#xHist').onclick=showHist;
 /* ----- слияние копий ----- */
-function planMerge(R){const byU=new Map([...people.values()].map(p=>[p.uid,p])),rp=R.people.map(p=>{const q={...p};if(!q.uid)q.uid='L'+q.id;return q;}),rBy=new Map(rp.map(p=>[p.uid,p])),rt=new Map((R.tomb||[]).map(x=>[x.k,x.t])),lt=new Map(TOMB.map(x=>[x.k,x.t]));
+function planMerge(R){const byU=new Map([...people.values()].map(p=>[p.uid,p])),rp=R.people.map(p=>{const q={...p};if(!q.uid)q.uid='L'+q.id;return q;}),rBy=new Map(rp.map(p=>[p.uid,p])),rpid=new Map(rp.map(p=>[p.id,p.uid])),rLive=new Set([...rp.map(p=>'p:'+p.uid),...(R.rels||[]).map(r=>{const a=rpid.get(r.a),b=rpid.get(r.b);return a&&b?relKey(a,b,r.kind):null;}).filter(Boolean)]),rt=new Map((R.tomb||[]).filter(x=>!rLive.has(x.k)).map(x=>[x.k,x.t])),lt=new Map(TOMB.map(x=>[x.k,x.t]));
 const plan={add:[],take:[],keep:0,conf:[],del:[],relAdd:[],relDel:[],rp,same:0};
 for(const r of rp){const l=byU.get(r.uid);if(!l){const t=lt.get('p:'+r.uid);if(t&&t>=(r.upd||0))continue;plan.add.push(r);continue;}
 if(trkStr(l)===trkStr(r)&&(l.photo||'').length===(r.photo||'').length&&(l.gallery||[]).length===(r.gallery||[]).length){plan.same++;continue;}
@@ -521,7 +522,7 @@ for(const r of plan.add){const o={...r};delete o.id;[o.x,o.y]=freeSpot(r.x!=null
 for(const l of plan.del)await deletePerson(l.id);
 for(const r of plan.relDel)await delRel(r);
 for(const{ua,ub,r}of plan.relAdd){let a=lid.get(ua),b=lid.get(ub);if(a==null||b==null)continue;if(r.kind==='spouse'&&a>b)[a,b]=[b,a];const nr={...r,a,b};delete nr.id;nr.id=await tx('rels','readwrite',s=>s.add(nr));rels.push(nr);}
-for(const x of R.tomb||[]){if(!TOMB.some(t=>t.k===x.k&&t.t>=x.t)){TOMB=TOMB.filter(t=>t.k!==x.k);TOMB.push(x);}}saveTomb();
+for(const x of R.tomb||[]){if(!TOMB.some(t=>t.k===x.k&&t.t>=x.t)){TOMB=TOMB.filter(t=>t.k!==x.k);TOMB.push(x);}}{const lk=liveKeys();TOMB=TOMB.filter(t=>!lk.has(t.k));}saveTomb();
 SYNC={};for(const p of people.values())SYNC[p.uid]=p.upd||0;metaSet('syncBase',SYNC);snapAll();wrote();updateBadge();draw();}
 function openMerge(R,srcLabel){const plan=planMerge(R),d=mkDlg('mgdlg','Слияние с копией '+srcLabel,680),B=d.querySelector('.v27b');
 const nm=p=>fullName(p)||'(без имени)';
