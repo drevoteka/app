@@ -27,7 +27,7 @@ else if(k==='none'){for(const r of rels.filter(r=>(r.a===a&&r.b===b)||(r.a===b&&
 $('#act').dataset.sel='';draw();toast('Связь обновлена. «Авто-раскладка» в настройках расставит карточки по поколениям.',4500);};d.showModal();}
 
 /* ===== Проверка обновлений ===== */
-const UPD_URL='https://denismaskil-collab.github.io/family-tree/';
+const UPD_URL='https://drevoteka.github.io/app/';
 function cmpV(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const t=(x[i]||0)-(y[i]||0);if(t)return t;}return 0;}
 async function applyUpdate(){try{if('serviceWorker'in navigator)for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();if(window.caches)for(const k of await caches.keys())await caches.delete(k);await fetch(location.href,{cache:'reload'});}catch(e){}location.reload();}
 async function checkUpdate(){const btn=$('#aUpd'),msg=$('#aUpdMsg'),web=/^https?:/.test(location.protocol);btn.disabled=true;msg.style.color='';msg.textContent='Проверяю…';
