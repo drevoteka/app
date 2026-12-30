@@ -36,7 +36,9 @@ if(sn&&Date.now()<sn.t+SNOOZE&&n<=sn.n)return null;
 return{id:'check',title:'В данных найдены нестыковки: '+n,text:'Ошибок: '+chk.err+', предупреждений: '+chk.warn+(chk.info?', заметок: '+chk.info:'')+'.',actions:[{label:'Открыть проверку',fn:()=>{closePanel();const b=document.getElementById('bCheck');if(b)b.click();}}],hide:()=>ls('ntSnCheck',JSON.stringify({n,t:Date.now()}))};}
 function recalcCheck(){try{if(typeof checkData!=='function'){chk=null;return;}const r={err:0,warn:0,info:0};for(const i of checkData())if(r[i.sev]!=null)r[i.sev]++;chk=r;}catch(e){chk=null;}}
 
+const GREET_END=new Date(2027,0,9).getTime();
 function items(){const out=[];if(isRO())return out;const c=cfg(),now=Date.now();
+if(now<GREET_END)out.push({id:'greet',pin:true,title:'С Новым 2027 годом! \u2744',text:'Спасибо, что ведёте семейное древо. Пусть в новом году найдутся недостающие даты, старые фотографии и новые предки.\nВнизу окна лежит сугроб: из снега можно скатать шары, слепить снеговика и поиграть в снежки. Кнопка со снежинкой на верхней панели включает и выключает снег.'});
 if(c.copy&&people.size>=MIN_PEOPLE&&now>=(+ls('ntSnCopy')||0)){const n=people.size,t=+ls('datedCopyT')||0,n0=+ls('datedCopyN')||0;
 const old=!t||now-t>c.days*DAY,big=t>0&&n-n0>=BIG_GAP;
 if(old||big){let x=!t?'Копия с датой в имени ещё не сохранялась.':old?'Последняя копия с датой сохранена '+Math.floor((now-t)/DAY)+' дн. назад ('+fmtDate(t)+').':'';
@@ -52,7 +54,7 @@ const a=jget('ntAvail');
 if(a&&cmpV(a.v,APP_VERSION)>0&&ls('ntSnAvail')!==a.v)out.push({id:'avail',title:'Доступна версия '+a.v+(a.date?' от '+a.date:''),text:a.notes||'',actions:[{label:'Обновить сейчас',fn:()=>applyUpdate()}],hide:()=>ls('ntSnAvail',a.v)});}
 return out;}
 
-function updBadge(){if(!btn)return;const ro=isRO(),list=ro?[]:items();btn.style.display=ro?'none':'';
+function updBadge(){if(!btn)return;const ro=isRO(),list0=ro?[]:items(),gs=ls('ntGreetSeen')==='1',list=list0.filter(i=>!(i.pin&&gs));btn.style.display=ro?'none':'';
 cnt.textContent=list.length||'';cnt.className=list.some(i=>i.id==='copy')?'warn':'';
 btn.title=list.length?'Уведомления: '+list.length:'Уведомления';}
 
@@ -61,7 +63,7 @@ const list=items();if(!list.length)panel.appendChild(el('div','ntn','Новых 
 list.forEach(it=>{const d=el('div','nti');d.appendChild(el('div','ntt',it.title));if(it.text)d.appendChild(el('div','ntx',it.text));
 (it.rows||[]).forEach(w=>{const r=el('div','ntr');r.appendChild(el('span','',w.text));const x=el('button','ntd','✕');x.type='button';x.title='Убрать';x.setAttribute('aria-label','Убрать');x.onclick=()=>{w.hide();render();updBadge();};r.appendChild(x);d.appendChild(r);});if(it.more)d.appendChild(el('div','ntx',it.more));
 const r=el('div','ntb');(it.actions||[]).forEach(a=>{const b=el('button','ntp',a.label);b.type='button';b.onclick=a.fn;r.appendChild(b);});
-const h=el('button','',it.hideLabel||'Скрыть');h.type='button';h.onclick=()=>{it.hide();render();updBadge();};r.appendChild(h);d.appendChild(r);panel.appendChild(d);});
+if(!it.pin){const h=el('button','',it.hideLabel||'Скрыть');h.type='button';h.onclick=()=>{it.hide();render();updBadge();};r.appendChild(h);}if(r.childNodes.length)d.appendChild(r);panel.appendChild(d);});
 const tg=el('button','ntl',(setOpen?'▾':'▸')+' Настройки');tg.type='button';tg.onclick=()=>{setOpen=!setOpen;render();};
 const wr=el('div','ntf');wr.appendChild(tg);panel.appendChild(wr);
 if(setOpen){const c=cfg(),box=el('div','nts');
@@ -72,7 +74,7 @@ s.onchange=()=>{const n=cfg();n.days=+s.value;saveCfg(n);render();updBadge();};l
 const l3=el('label'),s3=document.createElement('select');[7,30].forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d+' дн.';if(d===c.win)o.selected=true;s3.appendChild(o);});
 s3.onchange=()=>{const n=cfg();n.win=+s3.value;saveCfg(n);render();updBadge();};l3.appendChild(el('span','','Показывать даты на ближайшие:'));l3.appendChild(s3);box.appendChild(l3);panel.appendChild(box);}}
 
-function openPanel(){if(!panel)return;const b=document.getElementById('bar');panel.style.top=((b?b.getBoundingClientRect().bottom:44)+4)+'px';render();panel.classList.add('open');open=true;btn.setAttribute('aria-expanded','true');readDir().then(()=>{if(open){render();updBadge();}});}
+function openPanel(){if(!panel)return;const b=document.getElementById('bar');panel.style.top=((b?b.getBoundingClientRect().bottom:44)+4)+'px';render();panel.classList.add('open');open=true;btn.setAttribute('aria-expanded','true');ls('ntGreetSeen','1');updBadge();readDir().then(()=>{if(open){render();updBadge();}});}
 function closePanel(){if(!open)return;panel.classList.remove('open');open=false;btn.setAttribute('aria-expanded','false');updBadge();}
 
 async function getVer(){const r=await fetch((web?'':UPD_URL)+'version.json?t='+Date.now(),{cache:'no-store'});return r.ok?await r.json():null;}

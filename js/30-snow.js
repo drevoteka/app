@@ -33,12 +33,12 @@ function moveShots(){const rc=tcv?tcv.getBoundingClientRect():{left:0,top:0,righ
 for(let k=shots.length-1;k>=0;k--){const q=shots[k];q.life++;q.vy+=GRAV;let done=false;
 const sp=Math.hypot(q.vx,q.vy),n=Math.max(1,Math.ceil(sp/7)),sx=q.vx/n,sy=q.vy/n;
 for(let s=0;s<n&&!done;s++){q.x+=sx;q.y+=sy;
-if(q.y+q.r*.4>=window.innerHeight-surf(q.x)&&q.vy>0){burst(q.x,q.y,10,3.2);addSnow(q.x,q.r);done=true;break;}
-if(q.x<q.r*.3||q.x>W-q.r*.3||q.y<rc.top){burst(clamp(q.x,0,W),Math.max(q.y,rc.top),9,3);done=true;break;}
+if(q.y+q.r*.4>=window.innerHeight-surf(q.x)&&q.vy>0){burst(q.x,q.y,8+Math.round(q.r*.5),3+q.r*.05);addSnow(q.x,q.r);done=true;break;}
+if(q.x<q.r*.3||q.x>W-q.r*.3||q.y<rc.top){burst(clamp(q.x,0,W),Math.max(q.y,rc.top),8+Math.round(q.r*.4),3);done=true;break;}
 if(q.x>=rc.left&&q.x<=rc.right&&q.y>=rc.top&&q.y<=rc.bottom&&typeof hit==='function'){const p=hit(q.x-rc.left,q.y-rc.top);
 if(p){const w=toWorld(q.x-rc.left,q.y-rc.top);const bl=[];const R=q.r*(1.1+Math.random()*.4);for(let i=0;i<7;i++){const a=Math.random()*6.28,d=Math.random()*R*.8;bl.push({dx:Math.cos(a)*d,dy:Math.sin(a)*d,r:R*(.3+Math.random()*.35)});}
 for(let i=0;i<6;i++){const a=Math.random()*6.28,d=R*(1+Math.random()*.9);bl.push({dx:Math.cos(a)*d,dy:Math.sin(a)*d,r:R*(.1+Math.random()*.12)});}
-bl.push({dx:0,dy:0,r:R*.7});splats.push({wx:w[0],wy:w[1],bl,life:0});if(splats.length>40)splats.shift();burst(q.x,q.y,16,4.5);done=true;break;}}}
+bl.push({dx:0,dy:0,r:R*.7});splats.push({wx:w[0],wy:w[1],bl,life:0});if(splats.length>40)splats.shift();burst(q.x,q.y,14+Math.round(q.r*.6),4.5);done=true;break;}}}
 if(done||q.life>300)shots.splice(k,1);}}
 
 function step(){
@@ -89,7 +89,7 @@ fctx.fillStyle='#fff';for(const b of s.bl){fctx.beginPath();fctx.arc(X+b.dx*sc,Y
 for(const p of parts){fctx.globalAlpha=1-p.life/p.max;fctx.fillStyle='rgba(110,140,170,.9)';fctx.beginPath();fctx.arc(p.x,p.y,p.r+.9,0,6.283);fctx.fill();fctx.fillStyle='#fff';fctx.beginPath();fctx.arc(p.x,p.y,p.r,0,6.283);fctx.fill();}
 fctx.globalAlpha=1;
 for(const q of shots)drawBall(fctx,{x:q.x,y:q.y,r:q.r,dress:0},dk);
-if(held&&held.r<=THROWR)drawBall(fctx,{x:held.x,y:held.y+top(),r:held.r,dress:0},dk);}
+if(held)drawBall(fctx,{x:held.x,y:held.y+top(),r:held.r,dress:0},dk);}
 
 function frame(t){raf=requestAnimationFrame(frame);if(t-lastT<32)return;lastT=t;frameN++;if(Date.now()>=END){cleanup();return;}step();draw();drawFall();}
 function start(){if(!raf&&!hid)raf=requestAnimationFrame(frame);}
@@ -104,7 +104,7 @@ else if(p.y>=H-surf(p.x)-8){b={x:p.x,y:p.y,r:RMIN-1,vy:0,rest:false,dress:0,scoo
 else return;
 swallow(e);held=b;heldId=e.pointerId;b.vy=0;b.rest=false;last=p;samples=[{t:performance.now(),x:e.clientX,y:e.clientY}];
 try{tcv.setPointerCapture(e.pointerId);}catch(_){}}
-function onMove(e){if(!held||e.pointerId!==heldId)return;swallow(e);const small=held.r<=THROWR,rt=tcv.getBoundingClientRect().top+held.r+2,ly=small?clamp(e.clientY-top(),rt-top(),H):clamp(e.clientY-top(),0,H),p={x:e.clientX,y:ly};const d=Math.hypot(p.x-last.x,p.y-last.y);
+function onMove(e){if(!held||e.pointerId!==heldId)return;swallow(e);const rt=tcv.getBoundingClientRect().top+held.r+2,ly=clamp(e.clientY-top(),rt-top(),H),p={x:e.clientX,y:ly};const d=Math.hypot(p.x-last.x,p.y-last.y);
 held.x=clamp(p.x,held.r,W-held.r);held.y=p.y;
 if(held.scoop&&p.y>=H-surf(p.x)-held.r*.8){held.r=Math.min(RMAX,held.r+d*.07);carve(p.x,held.r,Math.min(1.6,d*.12));}
 last=p;const now=performance.now();samples.push({t:now,x:e.clientX,y:e.clientY});while(samples.length>2&&now-samples[0].t>90)samples.shift();}
@@ -115,7 +115,7 @@ if(sm.length>=2){const a=sm[0],z=sm[sm.length-1],dt=z.t-a.t;if(dt>8){vx=(z.x-a.x
 const sp=Math.hypot(vx,vy);
 if(b.scoop&&b.r<RMIN+1){balls.splice(balls.indexOf(b),1);b.scoop=false;return;}
 b.scoop=false;
-if(b.r<=THROWR&&(sp>.6||b.y<0)){balls.splice(balls.indexOf(b),1);let fx=vx*32,fy=vy*32;const m=Math.hypot(fx,fy);if(m>38){fx*=38/m;fy*=38/m;}
+if(sp>(b.r<=THROWR?.6:1.1)||b.y<0){balls.splice(balls.indexOf(b),1);let fx=vx*32,fy=vy*32;const m=Math.hypot(fx,fy);if(m>38){fx*=38/m;fy*=38/m;}
 if(shots.length<30)shots.push({x:b.x,y:b.y+top(),vx:fx,vy:fy,r:b.r,life:0});}}
 function onClickSwallow(e){if(Date.now()<swallowTill&&e.target===tcv)swallow(e);}
 
