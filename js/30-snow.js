@@ -88,7 +88,8 @@ fctx.globalAlpha=a*.95;fctx.fillStyle='rgba(110,140,170,.9)';for(const b of s.bl
 fctx.fillStyle='#fff';for(const b of s.bl){fctx.beginPath();fctx.arc(X+b.dx*sc,Y+b.dy*sc,b.r*sc,0,6.283);fctx.fill();}}fctx.globalAlpha=1;}
 for(const p of parts){fctx.globalAlpha=1-p.life/p.max;fctx.fillStyle='rgba(110,140,170,.9)';fctx.beginPath();fctx.arc(p.x,p.y,p.r+.9,0,6.283);fctx.fill();fctx.fillStyle='#fff';fctx.beginPath();fctx.arc(p.x,p.y,p.r,0,6.283);fctx.fill();}
 fctx.globalAlpha=1;
-for(const q of shots)drawBall(fctx,{x:q.x,y:q.y,r:q.r,dress:0},dk);}
+for(const q of shots)drawBall(fctx,{x:q.x,y:q.y,r:q.r,dress:0},dk);
+if(held&&held.r<=THROWR)drawBall(fctx,{x:held.x,y:held.y+top(),r:held.r,dress:0},dk);}
 
 function frame(t){raf=requestAnimationFrame(frame);if(t-lastT<32)return;lastT=t;frameN++;if(Date.now()>=END){cleanup();return;}step();draw();drawFall();}
 function start(){if(!raf&&!hid)raf=requestAnimationFrame(frame);}
@@ -103,7 +104,7 @@ else if(p.y>=H-surf(p.x)-8){b={x:p.x,y:p.y,r:RMIN-1,vy:0,rest:false,dress:0,scoo
 else return;
 swallow(e);held=b;heldId=e.pointerId;b.vy=0;b.rest=false;last=p;samples=[{t:performance.now(),x:e.clientX,y:e.clientY}];
 try{tcv.setPointerCapture(e.pointerId);}catch(_){}}
-function onMove(e){if(!held||e.pointerId!==heldId)return;swallow(e);const ly=clamp(e.clientY-top(),0,H),p={x:e.clientX,y:ly};const d=Math.hypot(p.x-last.x,p.y-last.y);
+function onMove(e){if(!held||e.pointerId!==heldId)return;swallow(e);const small=held.r<=THROWR,rt=tcv.getBoundingClientRect().top+held.r+2,ly=small?clamp(e.clientY-top(),rt-top(),H):clamp(e.clientY-top(),0,H),p={x:e.clientX,y:ly};const d=Math.hypot(p.x-last.x,p.y-last.y);
 held.x=clamp(p.x,held.r,W-held.r);held.y=p.y;
 if(held.scoop&&p.y>=H-surf(p.x)-held.r*.8){held.r=Math.min(RMAX,held.r+d*.07);carve(p.x,held.r,Math.min(1.6,d*.12));}
 last=p;const now=performance.now();samples.push({t:now,x:e.clientX,y:e.clientY});while(samples.length>2&&now-samples[0].t>90)samples.shift();}
@@ -114,8 +115,8 @@ if(sm.length>=2){const a=sm[0],z=sm[sm.length-1],dt=z.t-a.t;if(dt>8){vx=(z.x-a.x
 const sp=Math.hypot(vx,vy);
 if(b.scoop&&b.r<RMIN+1){balls.splice(balls.indexOf(b),1);b.scoop=false;return;}
 b.scoop=false;
-if(sp>.6&&b.r<=THROWR){balls.splice(balls.indexOf(b),1);let fx=vx*32,fy=vy*32;const m=Math.hypot(fx,fy);if(m>38){fx*=38/m;fy*=38/m;}
-if(shots.length<30)shots.push({x:e.clientX,y:e.clientY,vx:fx,vy:fy,r:b.r,life:0});}}
+if(b.r<=THROWR&&(sp>.6||b.y<0)){balls.splice(balls.indexOf(b),1);let fx=vx*32,fy=vy*32;const m=Math.hypot(fx,fy);if(m>38){fx*=38/m;fy*=38/m;}
+if(shots.length<30)shots.push({x:b.x,y:b.y+top(),vx:fx,vy:fy,r:b.r,life:0});}}
 function onClickSwallow(e){if(Date.now()<swallowTill&&e.target===tcv)swallow(e);}
 
 function setHidden(v){hid=v;ls('snowOff',v?'1':null);cv.style.display=v?'none':'';fall.style.display=v?'none':'';
