@@ -1,16 +1,17 @@
-/* ===== v7.4.0: центр уведомлений (колокольчик на верхней панели) ===== */
+/* ===== Центр уведомлений (колокольчик на верхней панели): v7.4.0 копия и обновление, v7.5.0 даты и проверка данных ===== */
 (function(){
 const DAY=864e5,SNOOZE=7*DAY,MIN_PEOPLE=10,BIG_GAP=25,CHECK_GAP=6*36e5;
 const web=/^https?:/.test(location.protocol);
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,String(v));}catch(e){}return null;};
 const jget=k=>{try{return JSON.parse(ls(k)||'null');}catch(e){return null;}};
 const DAYS=[7,14,30,60,90];
-function cfg(){const c=jget('ntCfg')||{};return{upd:c.upd!==false,copy:c.copy!==false,days:DAYS.includes(+c.days)?+c.days:30};}
+function cfg(){const c=jget('ntCfg')||{};return{upd:c.upd!==false,copy:c.copy!==false,days:DAYS.includes(+c.days)?+c.days:30,dates:c.dates!==false,win:+c.win===30?30:7,chk:c.chk!==false};}
 const saveCfg=c=>ls('ntCfg',JSON.stringify(c));
 const isRO=()=>{try{return typeof V4!=='undefined'&&!!V4&&!!V4.RO;}catch(e){return false;}};
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
 const fmtDate=t=>new Date(t).toLocaleDateString('ru-RU');
-let btn=null,cnt=null,panel=null,open=false,setOpen=false,hasDir=false;
+let btn=null,cnt=null,panel=null,open=false,setOpen=false,hasDir=false,shownKeys=[],chk=null;
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
 async function readDir(){hasDir=false;if(!window.showDirectoryPicker)return null;try{const h=await tx('meta','readonly',s=>s.get('dir'));if(h){hasDir=true;return h;}}catch(e){}return null;}
 
@@ -19,6 +20,21 @@ async function scanDated(){if(+ls('datedCopyT')||ls('ntScan'))return;const h=awa
 try{if(await h.queryPermission({mode:'readwrite'})!=='granted')return;let best=0;
 for await(const[n]of h.entries()){const m=/^family_tree_backup_(\d{4})-(\d\d)-(\d\d)_(\d\d)-(\d\d)\.json$/.exec(n);if(m){const t=new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime();if(t>best)best=t;}}
 ls('ntScan','1');if(best){ls('datedCopyT',best);ls('datedCopyN',people.size);}}catch(e){}}
+
+function datesItem(c){if(!c.dates||typeof upcoming!=='function')return null;const today=ymd(new Date()),seen=jget('ntDates')||{},all=[];
+const when=l=>l===0?'Сегодня':l===1?'Завтра':'Через '+l+' '+daysWord(l);
+for(const e of upcoming('birth',c.win,false))all.push({left:e.left,k:'b'+e.p.id+'|'+ymd(e.date),t:when(e.left)+': '+fullName(e.p)+', исполнится '+e.n+' '+yearsWord(e.n)});
+for(const e of upcomingWed(c.win,false))all.push({left:e.left,k:'w'+e.p.id+'|'+ymd(e.date),t:when(e.left)+': '+e.names+', '+e.n+' '+yearsWord(e.n)+' свадьбы'+(WN[e.n]?' ('+WN[e.n]+')':'')});
+const fresh=all.filter(e=>!seen[e.k]||(e.left===0&&seen[e.k]!==today)).sort((a,b)=>a.left-b.left);if(!fresh.length)return null;
+const lines=fresh.slice(0,6).map(e=>e.t);if(fresh.length>6)lines.push('и ещё: '+(fresh.length-6));
+const keys=fresh.map(e=>e.k);
+return{id:'dates',title:'Ближайшие даты ('+fresh.length+')',text:lines.join('\n'),keys,actions:[{label:'Открыть даты',fn:()=>{closePanel();const b=document.getElementById('bBday');if(b)b.click();}}],hide:()=>markDates(keys)};}
+function markDates(keys){const seen=jget('ntDates')||{},today=ymd(new Date()),lim=Date.now()-90*DAY;keys.forEach(k=>{seen[k]=today;});
+for(const k of Object.keys(seen)){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(seen[k]);if(!m||new Date(+m[1],m[2]-1,+m[3]).getTime()<lim)delete seen[k];}ls('ntDates',JSON.stringify(seen));}
+function checkItem(c){if(!c.chk||!chk)return null;const n=chk.err+chk.warn;if(!n)return null;const sn=jget('ntSnCheck');
+if(sn&&Date.now()<sn.t+SNOOZE&&n<=sn.n)return null;
+return{id:'check',title:'В данных найдены нестыковки: '+n,text:'Ошибок: '+chk.err+', предупреждений: '+chk.warn+(chk.info?', заметок: '+chk.info:'')+'.',actions:[{label:'Открыть проверку',fn:()=>{closePanel();const b=document.getElementById('bCheck');if(b)b.click();}}],hide:()=>ls('ntSnCheck',JSON.stringify({n,t:Date.now()}))};}
+function recalcCheck(){try{if(typeof checkData!=='function'){chk=null;return;}const r={err:0,warn:0,info:0};for(const i of checkData())if(r[i.sev]!=null)r[i.sev]++;chk=r;}catch(e){chk=null;}}
 
 function items(){const out=[];if(isRO())return out;const c=cfg(),now=Date.now();
 if(c.copy&&people.size>=MIN_PEOPLE&&now>=(+ls('ntSnCopy')||0)){const n=people.size,t=+ls('datedCopyT')||0,n0=+ls('datedCopyN')||0;
@@ -29,6 +45,7 @@ if(!window.showDirectoryPicker)x+=' Этот браузер не пишет в �
 else if(hasDir&&ls('autosave')!=='off')x+=' Автозапись обновляет только основной файл family_tree_backup.json, он каждый раз перезаписывается. Копия с датой позволяет вернуться к прошлому состоянию.';
 else x+=' Данные лежат только в этом браузере.';
 out.push({id:'copy',title:'Сохраните копию данных',text:x,actions:[{label:'Сохранить копию',fn:()=>{closePanel();const b=document.getElementById('bSave');if(b)b.click();}}],hide:()=>ls('ntSnCopy',Date.now()+SNOOZE)});}}
+{const ci=checkItem(c);if(ci)out.push(ci);const di=datesItem(c);if(di)out.push(di);}
 if(c.upd){const u=jget('ntUpd');
 if(u)out.push({id:'upd',title:'Программа обновлена до версии '+u.v,text:u.notes||'Данные древа не затронуты.',hide:()=>ls('ntUpd',null)});
 const a=jget('ntAvail');
@@ -40,7 +57,7 @@ cnt.textContent=list.length||'';cnt.className=list.some(i=>i.id==='copy')?'warn'
 btn.title=list.length?'Уведомления: '+list.length:'Уведомления';}
 
 function render(){if(!panel)return;panel.replaceChildren();panel.appendChild(el('div','nth','Уведомления'));
-const list=items();if(!list.length)panel.appendChild(el('div','ntn','Новых уведомлений нет.'));
+const list=items();shownKeys=[];list.forEach(i=>{if(i.keys)shownKeys.push(...i.keys);});if(!list.length)panel.appendChild(el('div','ntn','Новых уведомлений нет.'));
 list.forEach(it=>{const d=el('div','nti');d.appendChild(el('div','ntt',it.title));if(it.text)d.appendChild(el('div','ntx',it.text));
 const r=el('div','ntb');(it.actions||[]).forEach(a=>{const b=el('button','ntp',a.label);b.type='button';b.onclick=a.fn;r.appendChild(b);});
 const h=el('button','','Скрыть');h.type='button';h.onclick=()=>{it.hide();render();updBadge();};r.appendChild(h);d.appendChild(r);panel.appendChild(d);});
@@ -48,12 +65,14 @@ const tg=el('button','ntl',(setOpen?'▾':'▸')+' Настройки');tg.type=
 const wr=el('div','ntf');wr.appendChild(tg);panel.appendChild(wr);
 if(setOpen){const c=cfg(),box=el('div','nts');
 const mk=(txt,key)=>{const l=el('label'),i=document.createElement('input');i.type='checkbox';i.checked=c[key];i.onchange=()=>{const n=cfg();n[key]=i.checked;saveCfg(n);render();updBadge();};l.appendChild(i);l.appendChild(el('span','',txt));return l;};
-box.appendChild(mk('Сообщать об обновлениях программы','upd'));box.appendChild(mk('Напоминать о копии с датой в имени','copy'));
+box.appendChild(mk('Напоминать о копии с датой в имени','copy'));box.appendChild(mk('Сообщать о ближайших датах','dates'));box.appendChild(mk('Сообщать о нестыковках в данных','chk'));box.appendChild(mk('Сообщать об обновлениях программы','upd'));
 const l2=el('label'),s=document.createElement('select');DAYS.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d+' дн.';if(d===c.days)o.selected=true;s.appendChild(o);});
-s.onchange=()=>{const n=cfg();n.days=+s.value;saveCfg(n);render();updBadge();};l2.appendChild(el('span','','Напомнить, если копии нет дольше:'));l2.appendChild(s);box.appendChild(l2);panel.appendChild(box);}}
+s.onchange=()=>{const n=cfg();n.days=+s.value;saveCfg(n);render();updBadge();};l2.appendChild(el('span','','Напомнить, если копии нет дольше:'));l2.appendChild(s);box.appendChild(l2);
+const l3=el('label'),s3=document.createElement('select');[7,30].forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d+' дн.';if(d===c.win)o.selected=true;s3.appendChild(o);});
+s3.onchange=()=>{const n=cfg();n.win=+s3.value;saveCfg(n);render();updBadge();};l3.appendChild(el('span','','Показывать даты на ближайшие:'));l3.appendChild(s3);box.appendChild(l3);panel.appendChild(box);}}
 
 function openPanel(){if(!panel)return;const b=document.getElementById('bar');panel.style.top=((b?b.getBoundingClientRect().bottom:44)+4)+'px';render();panel.classList.add('open');open=true;btn.setAttribute('aria-expanded','true');readDir().then(()=>{if(open){render();updBadge();}});}
-function closePanel(){if(!open)return;panel.classList.remove('open');open=false;btn.setAttribute('aria-expanded','false');if(ls('ntUpd'))ls('ntUpd',null);updBadge();}
+function closePanel(){if(!open)return;panel.classList.remove('open');open=false;btn.setAttribute('aria-expanded','false');if(ls('ntUpd'))ls('ntUpd',null);if(shownKeys.length){markDates(shownKeys);shownKeys=[];}updBadge();}
 
 async function getVer(){const r=await fetch((web?'':UPD_URL)+'version.json?t='+Date.now(),{cache:'no-store'});return r.ok?await r.json():null;}
 async function updInit(){const seen=ls('ntSeenVer'),d=seen?cmpV(APP_VERSION,seen):0;
@@ -73,17 +92,18 @@ function build(){const R=document.getElementById('barR');if(!R||document.getElem
 const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 btn=document.createElement('button');btn.id='bBell';btn.type='button';btn.title='Уведомления';btn.setAttribute('aria-label','Уведомления');btn.setAttribute('aria-expanded','false');
 btn.innerHTML='<svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6v4l-2 3v1h16v-1l-2-3V8a6 6 0 0 0-6-6zm-2.2 17a2.2 2.2 0 0 0 4.4 0H9.8z"/></svg><span id="bellN"></span>';
-cnt=btn.querySelector('#bellN');R.insertBefore(btn,R.firstChild);
+cnt=btn.querySelector('#bellN');R.insertBefore(btn,document.getElementById('q')||null);
 panel=document.createElement('div');panel.id='ntPanel';panel.setAttribute('role','region');panel.setAttribute('aria-label','Уведомления');document.body.appendChild(panel);
 btn.onclick=()=>{open?closePanel():openPanel();};
 document.addEventListener('click',e=>{if(!open)return;const p=e.composedPath?e.composedPath():[];if(p.includes(panel)||p.includes(btn))return;closePanel();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open)closePanel();});
-window.addEventListener('safecopy',()=>{ls('ntSnCopy',null);updBadge();if(open)render();});}
+window.addEventListener('safecopy',()=>{ls('ntSnCopy',null);updBadge();if(open)render();});
+let t1=0,t2=0;window.addEventListener('datachange',()=>{clearTimeout(t1);t1=setTimeout(()=>{updBadge();if(open)render();},300);clearTimeout(t2);t2=setTimeout(()=>{recalcCheck();updBadge();if(open)render();},1500);});}
 
 const _ai=window.afterInit;
 window.afterInit=async function(){if(_ai)await _ai.apply(this,arguments);
 try{build();}catch(e){}
-setTimeout(async()=>{try{await scanDated();await readDir();updBadge();await updInit();}catch(e){}},2500);
+setTimeout(async()=>{try{await scanDated();await readDir();recalcCheck();updBadge();await updInit();}catch(e){}},2500);
 setInterval(async()=>{try{if(document.hidden)return;await readDir();updBadge();if(open)render();}catch(e){}},60000);};
-window.__notices={items,cfg};
+window.__notices={items,cfg,recalcCheck,get chk(){return chk;}};
 })();

@@ -65,7 +65,7 @@ for(const[id,x]of pos){const p=people.get(id);if(onlyNew&&p.x!=null)continue;p.x
 draw();}
 
 const ICO_CAL='<svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 2h2v2h6V2h2v2h2a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h2V2zM5 10v9h14v-9H5z"/><rect x="7" y="12" width="3" height="3"/><rect x="12" y="12" width="3" height="3"/></svg>';
-const APP_VERSION='7.4.0',APP_DATE='30.12.2026';
+const APP_VERSION='7.5.0',APP_DATE='30.12.2026';
 const DATEF=['birth','death'];
 function dimo(y,m){return[31,(y%4===0&&y%100!==0)||y%400===0?29:28,31,30,31,30,31,31,30,31,30,31][m-1];}
 function parseDate(s){s=(s||'').trim();if(!s)return'';let m;const P=n=>String(n).padStart(2,'0'),Y=n=>String(n).padStart(4,'0');
@@ -158,7 +158,7 @@ const a=people.get(r.a),b=people.get(r.b);if(!a||!b||(!incl&&(isDead(a)||isDead(
 const mk=yy=>new Date(yy,mo-1,(mo===2&&d===29&&dimo(yy,2)<29)?28:d);let y=t0.getFullYear(),nx=mk(y);if(nx<t0){y++;nx=mk(y);}
 const left=Math.round((nx-t0)/864e5),n=y-sy;if(left>days||n<=0)continue;out.push({p:a,names:fullName(a)+' и '+fullName(b),left,date:nx,n});}
 return out.sort((a,b)=>a.left-b.left);}
-function updateBadge(){const n=upcoming('birth',7,false).length+upcomingWed(7,false).length;$('#toolBadge').textContent=n?' ('+n+')':'';$('#bBday').lastElementChild.textContent='Ближайшие даты'+(n?' ('+n+')':'');}
+function updateBadge(){const b=$('#toolBadge');if(b)b.textContent='';const l=$('#bBday');if(l&&l.lastElementChild)l.lastElementChild.textContent='Ближайшие даты';try{window.dispatchEvent(new Event('datachange'));}catch(e){}}
 function showBdays(){const mode=$('#bMode').value,days=+$('#bDays').value,incl=$('#bIncl').checked;$('#bInclW').style.display=mode!=='death'?'block':'none';
 const ul=$('#bList');ul.innerHTML='';const list=mode==='wedding'?upcomingWed(days,incl):upcoming(mode,days,incl);
 if(!list.length){const li=document.createElement('li');li.style.cursor='default';li.textContent='В выбранный период ничего нет';ul.appendChild(li);}
