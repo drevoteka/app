@@ -2,7 +2,7 @@
 $('#bAbout').onclick=async()=>{$('#aUpdMsg').textContent='';$('#aVer').textContent=APP_VERSION;$('#aDate').textContent=APP_DATE;
 const ph=[...people.values()].filter(p=>p.photo).length,docs=[...people.values()].reduce((s,p)=>s+(p.gallery||[]).length,0);
 let s=`Людей: ${people.size} · Связей: ${rels.length} · Фото: ${ph} · Документов: ${docs}`;
-try{const est=await navigator.storage.estimate();s+=`<br>Занято в браузере: ${(est.usage/1048576).toFixed(1)} МБ`;s+=(await navigator.storage.persisted())?' · постоянное хранение включено':' · постоянное хранение не подтверждено — делайте «Записать» регулярно';}catch(e){}
+try{const est=await navigator.storage.estimate();s+=` · в браузере ${(est.usage/1048576).toFixed(1)} МБ`;s+=(await navigator.storage.persisted())?' · постоянное хранение включено':'<br>Постоянное хранение не подтверждено: делайте «Записать» регулярно';}catch(e){}
 $('#aStats').innerHTML=s;$('#adlg').showModal();};
 
 /* ===== Старт ===== */

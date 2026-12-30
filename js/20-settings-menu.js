@@ -11,7 +11,7 @@ list.push(sep(),...['bHelp','bAbout'].map(G).filter(Boolean));if(el)list.push(el
 M.replaceChildren(...list);
 const lines=G('bLines');const lbl=()=>{if(lines&&lines.lastChild)lines.lastChild.textContent='Линии: '+(curved?'плавные':'прямые');};
 if(lines){lines.addEventListener('click',()=>setTimeout(lbl,0));lbl();}
-const ab=G('adlg');if(ab&&el&&!G('aErr')){const b=document.createElement('button');b.type='button';b.id='aErr';b.style.cssText='padding:6px 12px;border:1px solid #8886;border-radius:5px;background:none;color:inherit;cursor:pointer;margin-top:8px;display:block';
+const ab=G('adlg');if(ab&&el&&!G('aErr')){const b=document.createElement('button');b.type='button';b.id='aErr';
 const sync=()=>{b.textContent=el.lastChild.textContent;};sync();b.onclick=()=>{ab.close();el.click();};
-const u=G('aUpd');if(u&&u.parentNode)u.parentNode.after(b);G('bAbout').addEventListener('click',()=>setTimeout(sync,0));}
+const u=G('aUpd');if(u&&u.parentNode)u.after(b);G('bAbout').addEventListener('click',()=>setTimeout(sync,0));}
 })();

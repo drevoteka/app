@@ -892,18 +892,30 @@ const SITES0=[
 ['Война и награды','Память народа','https://pamyat-naroda.ru/','Участники войны, документы частей, боевые операции. Поиск по фамилии, имени, отчеству и году рождения.'],
 ['Война и награды','ОБД «Мемориал»','https://obd-memorial.ru/','Банк данных о погибших, умерших и пропавших без вести: донесения о потерях, списки захоронений, картотеки, военнопленные.'],
 ['Война и награды','Подвиг народа','https://podvignaroda.ru/','Наградные документы 1941–1945 годов: указы, приказы, наградные листы.'],
-['Репрессии','Жертвы политического террора в СССР','https://lists.memo.ru/','Списки по алфавиту (версия 2016 года).'],
-['Репрессии','База данных «Мемориала»','https://base.memo.ru/','Дополненная версия списков жертв политических репрессий.'],
-['Репрессии','Открытый список','https://openlist.wiki/','Проект-партнёр «Мемориала»: открытая база имён репрессированных.'],
-['Метрики и общие базы','FamilySearch','https://www.familysearch.org/','Бесплатные архивы, микрофильмы и общее дерево со всего мира.'],
-['Метрики и общие базы','ВГД: Всероссийское генеалогическое древо','https://vgd.ru/','Форум и база для поиска предков в России, помощь специалистов.'],
-['Метрики и общие базы','Geni','https://www.geni.com/','Мировое общее дерево, совместная работа над профилями.']];
+['Общие базы и архивы','FamilySearch','https://www.familysearch.org/','Бесплатные архивы, микрофильмы и общее дерево со всего мира.'],
+['Общие базы и архивы','ВГД: Всероссийское генеалогическое древо','https://vgd.ru/','Форум и база для поиска предков в России, помощь специалистов.'],
+['Общие базы и архивы','Geni','https://www.geni.com/','Мировое общее дерево, совместная работа над профилями.'],
+['Общие базы и архивы','Открытый список','https://openlist.wiki/','Открытая база имён людей, пострадавших от политических репрессий в СССР.'],
+['Общие базы и архивы','Росархив','https://archives.gov.ru/','Официальный сайт Федерального архивного агентства: контакты, проекты и ссылки на архивные порталы.'],
+['Общие базы и архивы','Архивы онлайн (ГИС УИАД)','https://online.archives.ru/','Поиск по фондам, описям и делам тринадцати федеральных архивов, без регистрации.']];
 function sitesCfg(){try{const c=JSON.parse(localStorage.getItem('sitesCfg')||'{}');return{custom:Array.isArray(c.custom)?c.custom:[],hidden:Array.isArray(c.hidden)?c.hidden:[]};}catch(e){return{custom:[],hidden:[]};}}
 const sitesSave=c=>{try{localStorage.setItem('sitesCfg',JSON.stringify(c));}catch(e){}};
-function openSites(){const d=mkDlg('stdlg','Полезные сайты',740),B=d.querySelector('.v27b');let showHid=false;
+function openSites(){const d=mkDlg('stdlg','Где искать предков',740),B=d.querySelector('.v27b');let showHid=false,tab=0;
 const el=(t,txt,css)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(css)e.style.cssText=css;return e;};
-const render=()=>{const c=sitesCfg();B.replaceChildren();
-B.appendChild(el('p','Ссылки открываются в новой вкладке, программа ничего не отправляет на эти сайты. Искать удобнее так: сначала только фамилия, потом фамилия и имя, затем все данные; «е» и «ё» в поиске не различаются. Найденное записывайте в карточку (источники, задачи).','margin:0 0 8px;opacity:.75;font-size:13px'));
+const TABS=['С чего начать','Где искать','Советы'];
+const START=[
+['Соберите то, что знаете сами','Запишите имена, даты и места жизни родственников, расспросите старших, найдите домашние документы: свидетельства, паспорта, военные билеты, письма, подписанные фотографии.'],
+['Занесите это в программу','Начните с себя и двигайтесь вверх: родители, бабушки и дедушки. Неизвестное оставляйте пустым, а откуда взяты сведения, записывайте в источники карточки.'],
+['Определите, о ком и где искать','Для поиска нужны фамилия, имя, отчество, примерный год рождения и место жизни: от места зависит, в каком архиве лежат документы.'],
+['Начните с готовых баз','Во вкладке «Где искать» собраны бесплатные базы: для участников войны подойдут «Память народа», ОБД «Мемориал» и «Подвиг народа», для общего поиска ВГД и другие.'],
+['Если в базах пусто, пишите в архив','Метрические книги, ревизские сказки и другие документы обычно хранятся в государственных архивах региона, где жил предок. Актовые записи (рождение, брак, смерть) ищите в ЗАГС по месту регистрации: ЗАГС в каждом регионе и в каждой стране свой, а со временем записи передаются в государственные архивы. Найти нужный архив поможет сайт Росархива.'],
+['Если предок пострадал от репрессий','Сведения могут быть в архивах по месту жительства, по месту осуждения и реабилитации, а также в региональных книгах памяти; у реабилитированных дело ищите в архиве прокуратуры. Запрос подают через Госуслуги, почтой или лично, обычно нужны паспорт и документы, подтверждающие родство. Требования уточняйте в конкретном архиве.'],
+['Записывайте находки сразу','Сохраняйте в карточке источник (сайт, архив, номер дела) и дату поиска, а то, что ещё нужно найти, оформляйте задачей по поиску.']];
+const TIPS=['Искать удобнее так: сначала только фамилия, потом фамилия и имя, затем все данные; «е» и «ё» в поиске не различаются.','Пробуйте разные написания: в старых документах фамилии и имена часто искажены или записаны по-другому.','Годы рождения в документах бывают неточными: допускайте расхождение в несколько лет.','Не полагайтесь на один источник: сверяйте даты и места хотя бы по двум документам.','Программа ничего не отправляет на эти сайты: ссылки просто открываются в новой вкладке.','На вкладке «Где искать» можно скрыть ненужные сайты и добавить свои.'];
+const renderStart=()=>{const ol=el('ol',null,'margin:0;padding-left:22px');for(const[h,t]of START){const li=el('li',null,'margin:0 0 10px');li.appendChild(el('b',h));li.appendChild(el('div',t,'opacity:.85;font-size:14px;margin-top:2px'));ol.appendChild(li);}B.appendChild(ol);};
+const renderTips=()=>{const ul=el('ul',null,'margin:0;padding-left:20px');for(const t of TIPS)ul.appendChild(el('li',t,'margin:0 0 8px;font-size:14px'));B.appendChild(ul);};
+const renderSites=c=>{
+B.appendChild(el('p','Ссылки открываются в новой вкладке, программа ничего не отправляет на эти сайты.','margin:0 0 8px;opacity:.75;font-size:13px'));
 const all=[...SITES0.map(x=>({g:x[0],t:x[1],u:x[2],d:x[3],b:1})),...c.custom.map((x,i)=>({g:x.g||'Мои сайты',t:x.t,u:x.u,d:x.d||'',i}))];
 const nh=all.filter(x=>x.b&&c.hidden.includes(x.u)).length;const groups=[...new Set(all.map(x=>x.g))];
 for(const g of groups){const items=all.filter(x=>x.g===g&&(showHid||!(x.b&&c.hidden.includes(x.u))));if(!items.length)continue;
@@ -924,10 +936,15 @@ const ad=el('button','Добавить','margin-top:6px');ad.type='button';
 ad.onclick=()=>{let u=iU.value.trim(),t=iT.value.trim();if(!u){toast('Укажите адрес сайта',2500);return;}if(!/^https?:\/\//i.test(u))u='https://'+u;
 try{const o=new URL(u);if(!/^https?:$/.test(o.protocol)||!o.hostname.includes('.'))throw 0;u=o.href;}catch(e){toast('Адрес сайта указан неверно',3000);return;}
 const cc=sitesCfg();cc.custom.push({t:t||u.replace(/^https?:\/\//,''),u,d:iD.value.trim(),g:iG.value.trim()||'Мои сайты'});sitesSave(cc);render();};
-B.appendChild(ad);};
+B.appendChild(ad);
+B.appendChild(el('p','Ссылки на сторонние сайты взяты из открытых источников. Автор не отвечает за их содержание и доступность.','margin:14px 0 0;opacity:.65;font-size:12px'));};
+const render=()=>{const c=sitesCfg();B.replaceChildren();
+const bar=el('div',null,'display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px');bar.setAttribute('role','tablist');
+TABS.forEach((t,i)=>{const b=el('button',t,'padding:6px 12px;border-radius:6px;cursor:pointer;border:1px solid '+(i===tab?'#52796f;background:#52796f;color:#fff':'#8886;background:none;color:inherit'));b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',i===tab?'true':'false');b.dataset.tab=i;b.onclick=()=>{tab=i;render();};bar.appendChild(b);});
+B.appendChild(bar);if(tab===0)renderStart();else if(tab===1)renderSites(c);else renderTips();};
 render();}
 window.__openSites=openSites;
-after('bLinks401',mkItem('bSites410','↗︎','Полезные сайты…','Архивы и базы для поиска предков: Память народа, ОБД «Мемориал», Подвиг народа и другие; можно добавить свои'),openSites);
+after('bLinks401',mkItem('bSites410','↗︎','Где искать предков…','С чего начать, архивы и базы: Память народа, ОБД «Мемориал», Подвиг народа, FamilySearch и другие; можно добавить свои'),openSites);
 
 /* ===== v3.4: перегруппировка меню «Файл» и «Инструменты» ===== */
 (function regroupMenus(){const G=id=>document.getElementById(id),sep=()=>{const d=document.createElement('div');d.className='msep';return d;};
