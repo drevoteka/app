@@ -892,15 +892,17 @@ const SITES0=[
 ['Война и награды','Память народа','https://pamyat-naroda.ru/','Участники войны, документы частей, боевые операции. Поиск по фамилии, имени, отчеству и году рождения.'],
 ['Война и награды','ОБД «Мемориал»','https://obd-memorial.ru/','Банк данных о погибших, умерших и пропавших без вести: донесения о потерях, списки захоронений, картотеки, военнопленные.'],
 ['Война и награды','Подвиг народа','https://podvignaroda.ru/','Наградные документы 1941–1945 годов: указы, приказы, наградные листы.'],
+['Война и награды','Первая мировая война 1914–1918','https://gwar.mil.ru/','Портал Минобороны России: события, военачальники и интересные факты о Первой мировой войне.'],
 ['Общие базы и архивы','FamilySearch','https://www.familysearch.org/','Бесплатные архивы, микрофильмы и общее дерево со всего мира.'],
 ['Общие базы и архивы','ВГД: Всероссийское генеалогическое древо','https://vgd.ru/','Форум и база для поиска предков в России, помощь специалистов.'],
 ['Общие базы и архивы','Geni','https://www.geni.com/','Мировое общее дерево, совместная работа над профилями.'],
 ['Общие базы и архивы','Открытый список','https://openlist.wiki/','Открытая база имён людей, пострадавших от политических репрессий в СССР.'],
 ['Общие базы и архивы','Росархив','https://archives.gov.ru/','Официальный сайт Федерального архивного агентства: контакты, проекты и ссылки на архивные порталы.'],
-['Общие базы и архивы','Архивы онлайн (ГИС УИАД)','https://online.archives.ru/','Поиск по фондам, описям и делам тринадцати федеральных архивов, без регистрации.']];
-function sitesCfg(){try{const c=JSON.parse(localStorage.getItem('sitesCfg')||'{}');return{custom:Array.isArray(c.custom)?c.custom:[],hidden:Array.isArray(c.hidden)?c.hidden:[]};}catch(e){return{custom:[],hidden:[]};}}
-const sitesSave=c=>{try{localStorage.setItem('sitesCfg',JSON.stringify(c));}catch(e){}};
-function openSites(){const d=mkDlg('stdlg','Где искать предков',740),B=d.querySelector('.v27b');let showHid=false,tab=0;
+['Общие базы и архивы','Архивы онлайн (ГИС УИАД)','https://online.archives.ru/','Поиск по фондам, описям и делам тринадцати федеральных архивов, без регистрации.'],
+['Общие базы и архивы','Архивы Санкт-Петербурга','https://spbarchives.ru/','Оцифрованные метрические книги до 1917 года, книги записи актов гражданского состояния 1918–1924, блокадные базы данных; можно подать запрос в архив.'],
+['Еврейские корни','aGuter Beter','https://aguterbeter.com/','База данных еврейских захоронений на кладбищах России.'],
+['Еврейские корни','Яд ва-Шем: коллекции','https://collections.yadvashem.org/en','Архивы и базы данных мемориала Яд ва-Шем (Израиль), в том числе об убитых в Холокосте.']];
+function openSites(){const d=mkDlg('stdlg','Где искать предков',740),B=d.querySelector('.v27b');let tab=0;
 const el=(t,txt,css)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(css)e.style.cssText=css;return e;};
 const TABS=['С чего начать','Где искать','Советы'];
 const START=[
@@ -911,40 +913,24 @@ const START=[
 ['Если в базах пусто, пишите в архив','Метрические книги, ревизские сказки и другие документы обычно хранятся в государственных архивах региона, где жил предок. Актовые записи (рождение, брак, смерть) ищите в ЗАГС по месту регистрации: ЗАГС в каждом регионе и в каждой стране свой, а со временем записи передаются в государственные архивы. Найти нужный архив поможет сайт Росархива.'],
 ['Если предок пострадал от репрессий','Сведения могут быть в архивах по месту жительства, по месту осуждения и реабилитации, а также в региональных книгах памяти; у реабилитированных дело ищите в архиве прокуратуры. Запрос подают через Госуслуги, почтой или лично, обычно нужны паспорт и документы, подтверждающие родство. Требования уточняйте в конкретном архиве.'],
 ['Записывайте находки сразу','Сохраняйте в карточке источник (сайт, архив, номер дела) и дату поиска, а то, что ещё нужно найти, оформляйте задачей по поиску.']];
-const TIPS=['Искать удобнее так: сначала только фамилия, потом фамилия и имя, затем все данные; «е» и «ё» в поиске не различаются.','Пробуйте разные написания: в старых документах фамилии и имена часто искажены или записаны по-другому.','Годы рождения в документах бывают неточными: допускайте расхождение в несколько лет.','Не полагайтесь на один источник: сверяйте даты и места хотя бы по двум документам.','Программа ничего не отправляет на эти сайты: ссылки просто открываются в новой вкладке.','На вкладке «Где искать» можно скрыть ненужные сайты и добавить свои.'];
+const TIPS=['Искать удобнее так: сначала только фамилия, потом фамилия и имя, затем все данные; «е» и «ё» в поиске не различаются.','Пробуйте разные написания: в старых документах фамилии и имена часто искажены или записаны по-другому.','Годы рождения в документах бывают неточными: допускайте расхождение в несколько лет.','Не полагайтесь на один источник: сверяйте даты и места хотя бы по двум документам.','Программа ничего не отправляет на эти сайты: ссылки просто открываются в новой вкладке.'];
 const renderStart=()=>{const ol=el('ol',null,'margin:0;padding-left:22px');for(const[h,t]of START){const li=el('li',null,'margin:0 0 10px');li.appendChild(el('b',h));li.appendChild(el('div',t,'opacity:.85;font-size:14px;margin-top:2px'));ol.appendChild(li);}B.appendChild(ol);};
 const renderTips=()=>{const ul=el('ul',null,'margin:0;padding-left:20px');for(const t of TIPS)ul.appendChild(el('li',t,'margin:0 0 8px;font-size:14px'));B.appendChild(ul);};
-const renderSites=c=>{
+const renderSites=()=>{
 B.appendChild(el('p','Ссылки открываются в новой вкладке, программа ничего не отправляет на эти сайты.','margin:0 0 8px;opacity:.75;font-size:13px'));
-const all=[...SITES0.map(x=>({g:x[0],t:x[1],u:x[2],d:x[3],b:1})),...c.custom.map((x,i)=>({g:x.g||'Мои сайты',t:x.t,u:x.u,d:x.d||'',i}))];
-const nh=all.filter(x=>x.b&&c.hidden.includes(x.u)).length;const groups=[...new Set(all.map(x=>x.g))];
-for(const g of groups){const items=all.filter(x=>x.g===g&&(showHid||!(x.b&&c.hidden.includes(x.u))));if(!items.length)continue;
-B.appendChild(el('h4',g,'margin:12px 0 4px'));
-for(const x of items){const hid=x.b&&c.hidden.includes(x.u);const row=el('div',null,'display:flex;gap:8px;align-items:flex-start;padding:6px 8px;margin:3px 0;border:1px solid rgba(128,128,128,.35);border-radius:8px'+(hid?';opacity:.5':''));
-const tx=el('div',null,'flex:1;min-width:0');const a=el('a',x.t,'font-weight:600');a.href=x.u;a.target='_blank';a.rel='noopener noreferrer';tx.appendChild(a);
-if(x.d)tx.appendChild(el('div',x.d,'font-size:12.5px;opacity:.8'));tx.appendChild(el('div',x.u.replace(/^https?:\/\//,''),'font-size:11.5px;opacity:.55;word-break:break-all'));
-const bt=el('button',x.b?(hid?'Вернуть':'Скрыть'):'✕');bt.type='button';bt.title=x.b?(hid?'Показывать этот сайт':'Скрыть из списка'):'Удалить свой сайт';
-bt.onclick=()=>{const cc=sitesCfg();if(x.b){cc.hidden=hid?cc.hidden.filter(u=>u!==x.u):[...cc.hidden,x.u];}else cc.custom.splice(x.i,1);sitesSave(cc);render();};
-row.append(tx,bt);B.appendChild(row);}}
-if(nh){const sh=el('button',showHid?'Не показывать скрытые':'Показать скрытые ('+nh+')','margin-top:8px');sh.type='button';sh.onclick=()=>{showHid=!showHid;render();};B.appendChild(sh);}
-B.appendChild(el('h4','Добавить свой сайт','margin:14px 0 4px'));
-const f=el('div',null,'display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px');
-const mk=(ph,v)=>{const i=el('input');i.style.cssText='min-width:0;width:100%;box-sizing:border-box';i.placeholder=ph;if(v)i.value=v;return i;};
-const iT=mk('Название'),iU=mk('Адрес, например https://archive.example.ru'),iD=mk('Что там искать (по желанию)'),iG=mk('Раздел','Мои сайты');
-f.append(iT,iU,iD,iG);B.appendChild(f);
-const ad=el('button','Добавить','margin-top:6px');ad.type='button';
-ad.onclick=()=>{let u=iU.value.trim(),t=iT.value.trim();if(!u){toast('Укажите адрес сайта',2500);return;}if(!/^https?:\/\//i.test(u))u='https://'+u;
-try{const o=new URL(u);if(!/^https?:$/.test(o.protocol)||!o.hostname.includes('.'))throw 0;u=o.href;}catch(e){toast('Адрес сайта указан неверно',3000);return;}
-const cc=sitesCfg();cc.custom.push({t:t||u.replace(/^https?:\/\//,''),u,d:iD.value.trim(),g:iG.value.trim()||'Мои сайты'});sitesSave(cc);render();};
-B.appendChild(ad);
+const groups=[...new Set(SITES0.map(x=>x[0]))];
+for(const g of groups){B.appendChild(el('h4',g,'margin:12px 0 4px'));
+for(const x of SITES0.filter(x=>x[0]===g)){const row=el('div',null,'padding:6px 8px;margin:3px 0;border:1px solid rgba(128,128,128,.35);border-radius:8px');
+const a=el('a',x[1],'font-weight:600');a.href=x[2];a.target='_blank';a.rel='noopener noreferrer';row.appendChild(a);
+row.appendChild(el('div',x[3],'font-size:12.5px;opacity:.8'));row.appendChild(el('div',x[2].replace(/^https?:\/\//,''),'font-size:11.5px;opacity:.55;word-break:break-all'));B.appendChild(row);}}
 B.appendChild(el('p','Ссылки на сторонние сайты взяты из открытых источников. Автор не отвечает за их содержание и доступность.','margin:14px 0 0;opacity:.65;font-size:12px'));};
-const render=()=>{const c=sitesCfg();B.replaceChildren();
+const render=()=>{B.replaceChildren();
 const bar=el('div',null,'display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px');bar.setAttribute('role','tablist');
-TABS.forEach((t,i)=>{const b=el('button',t,'padding:6px 12px;border-radius:6px;cursor:pointer;border:1px solid '+(i===tab?'#52796f;background:#52796f;color:#fff':'#8886;background:none;color:inherit'));b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',i===tab?'true':'false');b.dataset.tab=i;b.onclick=()=>{tab=i;render();};bar.appendChild(b);});
-B.appendChild(bar);if(tab===0)renderStart();else if(tab===1)renderSites(c);else renderTips();};
+TABS.forEach((t,i)=>{const bt=el('button',t,'padding:6px 12px;border-radius:6px;cursor:pointer;border:1px solid '+(i===tab?'#52796f;background:#52796f;color:#fff':'#8886;background:none;color:inherit'));bt.type='button';bt.setAttribute('role','tab');bt.setAttribute('aria-selected',i===tab?'true':'false');bt.dataset.tab=i;bt.onclick=()=>{tab=i;render();};bar.appendChild(bt);});
+B.appendChild(bar);if(tab===0)renderStart();else if(tab===1)renderSites();else renderTips();};
 render();}
 window.__openSites=openSites;
-after('bLinks401',mkItem('bSites410','↗︎','Где искать предков…','С чего начать, архивы и базы: Память народа, ОБД «Мемориал», Подвиг народа, FamilySearch и другие; можно добавить свои'),openSites);
+after('bLinks401',mkItem('bSites410','?','Где искать предков…','С чего начать, архивы и базы: Память народа, ОБД «Мемориал», Подвиг народа, FamilySearch и другие'),openSites);
 
 /* ===== v3.4: перегруппировка меню «Файл» и «Инструменты» ===== */
 (function regroupMenus(){const G=id=>document.getElementById(id),sep=()=>{const d=document.createElement('div');d.className='msep';return d;};
@@ -958,7 +944,7 @@ if(expH&&impH){const expS=expH.nextElementSibling,impS=impH.nextElementSibling;i
 fill(expS,['bExp','bEnc','bGedExp','bCsvExp27','bIcs','bView','bPriv27']);fill(impS,['bImp','bGedImp','bCsvImp27','bMerge46','bCmp27']);
 rebuild('fileMenu',[G('bPrint'),G('bPdf'),G('bPoster27'),sep(),expH,expS,impH,impS,G('bRestore'),sep(),G('bBook')]);}
 const PINK='toolPins',readPins=()=>{try{const a=JSON.parse(localStorage.getItem(PINK)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}};
-const TG=[['Проверка и анализ',['bCheck','bDup','bStats','bGaps27','bLinks401','bSize27','bFilt27','bTags']],['Родство',['bRel','bFan','bSosa27','bChrono27']],['Даты и места',['bBday','bCal27','bPlaces','bMap27']],['Родственники',['bQa27','bQi27','bTasks27']],['Поиск предков',['bSites410']]];
+const TG=[['Проверка и анализ',['bCheck','bDup','bStats','bGaps27','bLinks401','bSize27','bFilt27','bTags']],['Родство',['bRel','bFan','bSosa27','bChrono27']],['Даты и места',['bBday','bCal27','bPlaces','bMap27']],['Родственники',['bQa27','bQi27','bTasks27']]];
 const groups=TG.map(([t,ids])=>{const[b,s]=head(t);return{b,s,ids};}),allIds=TG.flatMap(g=>g[1]);
 const PIN='<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M15 3l6 6-1.6.9-3.2 3.2.4 4.5-1.6 1.6-3.7-3.7-5.4 5.4-1.2-1.2 5.4-5.4L6.4 10.6 8 9l4.5.4 3.2-3.2L15 3z"/></svg>';
 const toggle=id=>{const pins=readPins(),k=pins.indexOf(id);if(k>=0)pins.splice(k,1);else pins.push(id);try{localStorage.setItem(PINK,JSON.stringify(pins));}catch(e){}renderTools();};
@@ -967,7 +953,7 @@ function renderTools(){const pins=readPins().filter((i,k,a)=>allIds.includes(i)&
 for(const id of allIds){const e=G(id);if(!e)continue;const p=e.querySelector('.pin'),on=pins.includes(id);if(p){p.classList.toggle('on',on);p.title=on?'Открепить':'Закрепить вверху меню';}}
 const list=[G('bLay'),sep(),...pins.map(G)];if(pins.length)list.push(sep());
 for(const g of groups){const rest=g.ids.filter(i=>!pins.includes(i));g.s.replaceChildren(...rest.map(G).filter(Boolean));if(rest.length)list.push(g.b,g.s);}
-rebuild('toolMenu',list);}
+if(G('bSites410'))list.push(sep(),G('bSites410'));rebuild('toolMenu',list);}
 renderTools();window.__renderTools=renderTools;
 })();
 
