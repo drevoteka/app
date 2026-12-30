@@ -74,7 +74,7 @@ const put=async(sub,name,url)=>{const key=sub+'/'+name+'|'+url.length;if(silent&
 let nPh=0,nDoc=0;
 for(const p of withPhoto){if(!/^data:image\//.test(p.photo))continue;await put('photos',id4(p)+'_'+safeName(fullName(p))+'.jpg',p.photo);nPh++;}
 for(const p of data.people)for(let i=0;i<(p.gallery||[]).length;i++){const it=p.gallery[i];await put('documents',id4(p)+'_'+(i+1)+'_'+safeName(it.name),it.data);nDoc++;}
-dirty=false;lastBackup=new Date();updBk();
+dirty=false;lastBackup=new Date();markSafeCopy();updBk();
 return{n:data.people.length,nPh,nDoc,withPhoto:withPhoto.length,badPh,stamp,dirName:dir.name,pruned};}
 async function saveBackup(e){
 if(!window.showDirectoryPicker){exportData();toast('Этот браузер не умеет писать в папку — файл с данными, фото и документами скачан. Для записи в папку используйте Chrome или Edge.',6000);return;}

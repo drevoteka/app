@@ -55,4 +55,23 @@ if(n===0)zeroPolls++;else zeroPolls=0;
 W.style.display=(!ro&&ready&&zeroPolls>=3&&!document.querySelector('dialog[open]'))?'block':'none';
 if(ready&&prev===5&&n===6&&!ls('hintSave')){ls('hintSave','1');hint('Данные хранятся только в этом браузере. Нажмите «Записать» и выберите папку для копий или сделайте «Файл → Экспорт → Полная копия».',12000);}
 prev=n;},500);
+
+// напоминание о копии данных
+const DAY=864e5,SAFE_M=30*DAY,SAFE_GAP=25,SAFE_MIN=10;let safeShown=false,safeBusy=false;
+const sst=document.createElement('style');sst.textContent='#safeBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;display:none;width:min(520px,92vw);box-sizing:border-box;background:#fff;color:#222;border-radius:12px;padding:14px 16px;box-shadow:0 8px 30px #0004;border:1px solid #8884;font-size:14px}body.dark #safeBar{background:#262c31;color:#e6e6e6}#safeBar .sbt{margin:0 0 10px}#safeBar .sbb{display:flex;gap:8px;flex-wrap:wrap}#safeBar button{padding:7px 12px;border-radius:8px;border:1px solid #8886;background:none;color:inherit;font-size:13px;cursor:pointer}#safeBar button.sbp{background:#52796f;color:#fff;border-color:#52796f}';document.head.appendChild(sst);
+const SB=document.createElement('div');SB.id='safeBar';SB.setAttribute('role','status');
+SB.innerHTML='<div class="sbt"></div><div class="sbb"><button type="button" class="sbp" id="sbSave">Сохранить копию</button><button type="button" id="sbLater">Напомнить позже</button></div>';document.body.appendChild(SB);
+const snooze=d=>ls('safeSnooze',String(Date.now()+d*DAY));
+$('#sbLater').onclick=()=>{snooze(7);SB.style.display='none';};
+$('#sbSave').onclick=()=>{snooze(1);SB.style.display='none';const b=$('#bSave');if(b)b.click();else exportData();};
+async function safeCheck(){if(safeShown||safeBusy||Date.now()-t0<20000)return;safeBusy=true;
+try{const ro=typeof V4!=='undefined'&&V4&&V4.RO,n=people.size;
+if(ro||n<SAFE_MIN||document.querySelector('dialog[open]')||W.style.display==='block')return;
+const now=Date.now();if(now<(+ls('safeSnooze')||0))return;
+const t=+ls('safeCopyT')||0,n0=+ls('safeCopyN')||0,old=!t||now-t>SAFE_M,big=t>0&&n-n0>=SAFE_GAP;if(!old&&!big)return;
+if(window.showDirectoryPicker&&ls('autosave')!=='off'){let hd=null;try{hd=await tx('meta','readonly',s=>s.get('dir'));}catch(e){}if(hd)return;}
+const tx0=SB.querySelector('.sbt');
+tx0.textContent=!t?'Копия данных ещё не сохранялась. Данные лежат только в этом браузере и могут пропасть при очистке браузера или смене компьютера.':big?'С последней копии добавлено человек: '+(n-n0)+'. Сохраните новую копию, чтобы не потерять ввод.':'Копия данных сохранялась '+Math.floor((now-t)/DAY)+' дн. назад. Сохраните новую, чтобы не потерять свежие правки.';
+SB.style.display='block';safeShown=true;}finally{safeBusy=false;}}
+setInterval(safeCheck,15000);
 })();
